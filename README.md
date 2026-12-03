@@ -13,9 +13,6 @@ movilidad reducida, calles bloqueadas, hora del día) y compara una versión
 **secuencial** contra una **paralela** con varias técnicas de paralelización,
 midiendo tiempo, speedup y eficiencia.
 
-> Ver `CLAUDE.md` para la especificación original del curso, y
-> `docs/guion_presentacion.md` para el guion de la exposición (5 min) y las
-> respuestas preparadas a las preguntas típicas del profesor.
 
 **Panel de resultados en vivo:** **[cota30.vercel.app](https://cota30.vercel.app)**
 (mapa de riesgo, benchmark secuencial vs. paralelo y animación; código fuente
