@@ -1,5 +1,8 @@
 # Simulación paralela de evacuación por tsunami — Iquique
 
+## 👤 Autores
+Lucas Calquín, Martín Riquelme — Estudiantes de Ing. Civil en Computación e Informática, Universidad Mayor
+
 Proyecto final de Computación Paralela y Distribuida. Simula la evacuación de
 miles de personas (agentes) en una ciudad costera real de Chile (Iquique)
 tras un terremoto, usando la red de calles de OpenStreetMap y datos reales de
