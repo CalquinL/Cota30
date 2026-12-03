@@ -1,4 +1,4 @@
-# Simulación paralela de evacuación por tsunami — Iquique
+# Simulación paralela de evacuación por tsunami 
 
 ## 👤 Autores
 Lucas Calquín, Martín Riquelme — Estudiantes de Ing. Civil en Computación e Informática, Universidad Mayor
