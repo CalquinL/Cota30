@@ -229,5 +229,4 @@ También disponible paso a paso en `notebooks/demo.ipynb`.
 - La ponderación de orígenes de agentes (centro de día / disperso de noche) es
   una aproximación: no se usaron datos reales de densidad poblacional por
   manzana.
-- No se modela congestión de calles (capacidad máxima por tramo) — queda
-  documentada en `CLAUDE.md` como extensión de fase 2.
+- No se modela congestión de calles (capacidad máxima por tramo) 
