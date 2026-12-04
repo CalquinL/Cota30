@@ -2,3 +2,8 @@ __pycache__/
 *.pyc
 cache/
 .ipynb_checkpoints/
+
+# Java
+java/out/
+java/*.log
+*.class

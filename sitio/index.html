@@ -96,6 +96,7 @@
   }
   nav.jump a:hover{color:var(--ink);background:var(--surface-2);}
   nav.jump a.active{color:var(--accent-ink);background:var(--accent);}
+  nav.jump a.ext{color:var(--accent-2);}
 
   /* ---------- wave divider ---------- */
   .wave{display:block;width:100%;height:14px;color:var(--accent);opacity:.55;}
@@ -110,6 +111,7 @@
   .hero p.lede{
     max-width:62ch;color:var(--muted);font-size:17px;margin-top:16px;
   }
+  .hero .xref{margin-top:18px;font-size:13.5px;color:var(--muted);}
 
   .stats{
     display:grid;grid-template-columns:repeat(5,1fr);gap:1px;
@@ -204,8 +206,8 @@
       <a href="#rendimiento">Rendimiento</a>
       <a href="#algoritmo">Algoritmo</a>
       <a href="#escalabilidad">Escalabilidad</a>
-      <a href="#animacion">Animación</a>
       <a href="#arquitectura">Arquitectura</a>
+      <a class="ext" href="modelo.html">Modelo ↗</a>
     </nav>
   </div>
   <svg class="wave" viewBox="0 0 400 14" preserveAspectRatio="none" aria-hidden="true">
@@ -225,6 +227,10 @@
       paralelo para medir cuánto se gana repartiendo el trabajo entre núcleos, y cuánto se gana, antes
       que nada, eligiendo el algoritmo correcto.
     </p>
+    <p class="xref">
+      ¿Primera vez aquí? El problema, el modelo y la arquitectura de paralelización están explicados
+      en <a href="modelo.html">Minuto Cero ↗</a>.
+    </p>
 
     <div class="stats">
       <div class="stat warn">
@@ -240,11 +246,11 @@
         <div class="l">Nodos sobre cota 30&nbsp;m</div>
       </div>
       <div class="stat accent">
-        <div class="v tnum">3.66×</div>
-        <div class="l">Speedup real con 8 procesos</div>
+        <div class="v tnum">4.12×</div>
+        <div class="l">Speedup real con 8 procesos JVM</div>
       </div>
       <div class="stat accent">
-        <div class="v tnum">80.5<span>s</span></div>
+        <div class="v tnum">99.4<span>s</span></div>
         <div class="l">Demo completa, secuencial + paralelo</div>
       </div>
     </div>
@@ -284,10 +290,10 @@
   <section id="rendimiento">
     <div class="s-head">
       <h2>Secuencial vs. paralelo</h2>
-      <span class="meta mono">1500 escenarios · 5000 agentes · 12 núcleos</span>
+      <span class="meta mono">60 000 escenarios · 5000 agentes · 12 núcleos</span>
     </div>
     <p class="lede">
-      Mismo cálculo, misma semilla maestra, solo cambia cuántos procesos lo reparten. El
+      Mismo cálculo, misma semilla maestra, solo cambia cuántos procesos JVM lo reparten. El
       <span class="pill safe">% no alcanzó</span> da exactamente igual en las cuatro filas — paralelizar
       cambia el reloj, no el resultado.
     </p>
@@ -300,20 +306,21 @@
               <tr><th>Procesos</th><th>Tiempo (s)</th><th>Speedup</th><th>Eficiencia</th></tr>
             </thead>
             <tbody>
-              <tr><td>1</td><td class="tnum">43.24</td><td class="tnum">1.00×</td><td class="tnum">1.00</td></tr>
-              <tr><td>2</td><td class="tnum">24.88</td><td class="tnum">1.74×</td><td class="tnum">0.87</td></tr>
-              <tr><td>4</td><td class="tnum">16.52</td><td class="tnum">2.62×</td><td class="tnum">0.65</td></tr>
-              <tr class="hl"><td>8</td><td class="tnum">13.49</td><td class="tnum">3.21×</td><td class="tnum">0.40</td></tr>
+              <tr><td>1</td><td class="tnum">79.79</td><td class="tnum">1.00×</td><td class="tnum">1.00</td></tr>
+              <tr><td>2</td><td class="tnum">43.95</td><td class="tnum">1.82×</td><td class="tnum">0.91</td></tr>
+              <tr><td>4</td><td class="tnum">24.22</td><td class="tnum">3.29×</td><td class="tnum">0.82</td></tr>
+              <tr class="hl"><td>8</td><td class="tnum">16.08</td><td class="tnum">4.96×</td><td class="tnum">0.62</td></tr>
             </tbody>
           </table>
         </div>
       </div>
       <div class="card pad">
         <p style="margin:0;color:var(--muted);font-size:14px;">
-          La eficiencia cae de <strong class="mono">1.00</strong> a <strong class="mono">0.40</strong>
+          La eficiencia cae de <strong class="mono">1.00</strong> a <strong class="mono">0.62</strong>
           según crecen los procesos: justo lo que predice la Ley de Amdahl. Lo que no se paraleliza —
-          levantar cada proceso, cargar el grafo, combinar resultados — pesa cada vez más a medida que
-          hay menos trabajo real por repartir entre cada uno.
+          lanzar cada JVM, cargar el grafo en cada una, combinar resultados por socket — pesa cada vez
+          más a medida que hay menos trabajo real por repartir entre cada una. Lanzar 8 JVMs por
+          separado en esta máquina cuesta, medido aparte, entre 5 y 9 segundos de overhead fijo.
         </p>
       </div>
     </div>
@@ -331,23 +338,24 @@
   <section id="algoritmo">
     <div class="s-head">
       <h2>El algoritmo importa más que los núcleos</h2>
-      <span class="meta mono">200 agentes, mismo escenario</span>
+      <span class="meta mono">5000 agentes, mismo escenario</span>
     </div>
     <p class="lede">
-      Antes de paralelizar nada: un Dijkstra por agente contra un único Dijkstra
-      <em>multi-fuente</em> por escenario (un nodo virtual conectado a toda la zona segura). La
-      diferencia no se mide en núcleos, se mide en órdenes de magnitud.
+      Antes de paralelizar nada: un Dijkstra completo por agente contra un único Dijkstra
+      <em>multi-fuente</em> por escenario (la cola de prioridad se inicializa con todos los nodos
+      seguros a distancia 0 a la vez). La diferencia no se mide en núcleos, se mide en órdenes de
+      magnitud — y crece linealmente con la cantidad de agentes.
     </p>
     <div class="duel">
       <div class="box naive">
         <div class="k">Dijkstra por agente</div>
-        <div class="v tnum">1911&nbsp;s</div>
-        <div class="d">≈ 32 minutos — más que el propio tsunami</div>
+        <div class="v tnum">0.54&nbsp;s</div>
+        <div class="d">escala linealmente con la cantidad de agentes</div>
       </div>
       <div class="box opt">
         <div class="k">Dijkstra multi-fuente</div>
-        <div class="v tnum">0.017&nbsp;s</div>
-        <div class="d">109 000× más rápido, sin tocar un solo proceso extra</div>
+        <div class="v tnum">0.003&nbsp;s</div>
+        <div class="d">~190× más rápido, sin tocar un solo proceso extra</div>
       </div>
     </div>
   </section>
@@ -355,75 +363,61 @@
   <section id="escalabilidad">
     <div class="s-head">
       <h2>Escalabilidad por cantidad de agentes</h2>
-      <span class="meta mono">500 → 8000 agentes · 8 procesos</span>
+      <span class="meta mono">500 → 8000 agentes · 8 procesos JVM</span>
     </div>
     <p class="lede">
-      El tiempo se mantiene casi plano entre 9.6 y 10.9 segundos en todo el rango: el cálculo por
-      agente está vectorizado con numpy y es insignificante frente al costo fijo del Dijkstra por
-      escenario y de levantar los procesos. El cuello de botella no es la cantidad de gente simulada.
+      El tiempo se mantiene entre 6 y 13 segundos en todo el rango, sin una tendencia clara al alza: el
+      cálculo por agente es una fracción mínima frente al costo fijo del Dijkstra multi-fuente por
+      escenario y de lanzar/conectar los procesos JVM. El cuello de botella no es la cantidad de gente
+      simulada — se ve clarísimo en la comparación naive-vs-optimizado de arriba, donde el costo por
+      agente sí domina (y por eso sí escala) cuando el algoritmo es el ingenuo.
     </p>
     <div class="card figure">
       <img src="img/escalabilidad.png" alt="Gráfico de tiempo vs cantidad de agentes" />
     </div>
   </section>
 
-  <section id="animacion">
-    <div class="s-head">
-      <h2>Un escenario, paso a paso</h2>
-      <span class="meta mono">300 agentes · chunks entre 4 procesos</span>
-    </div>
-    <p class="lede">
-      Trayectorias calculadas repartiendo los agentes en chunks entre procesos (paralelismo de datos)
-      y reducidas por concatenación al final — la misma técnica que alimentaría una animación con
-      muchos más agentes sin que el tiempo de cómputo crezca de forma lineal con un solo proceso.
-    </p>
-    <div class="card figure">
-      <div class="gif-wrap">
-        <img src="img/animacion.gif" alt="Animación de la evacuación de un escenario" />
-      </div>
-    </div>
-  </section>
-
   <section id="arquitectura">
     <div class="s-head">
-      <h2>Cuatro niveles de paralelismo</h2>
+      <h2>Arquitectura: procesos JVM reales por sockets</h2>
     </div>
     <div class="levels">
       <div class="level">
         <div class="n">01</div>
         <div><h3>Tareas — escenarios independientes</h3>
-          <p>Cada escenario Monte&nbsp;Carlo es <em>embarrassingly parallel</em>: se reparten entre procesos con <code class="mono">ProcessPoolExecutor</code> sin coordinación entre ellos.</p></div>
+          <p>Cada escenario Monte&nbsp;Carlo es <em>embarrassingly parallel</em>: un coordinador lanza <code class="mono">N</code> JVMs worker con <code class="mono">ProcessBuilder</code> y les reparte bloques contiguos de escenarios por socket TCP.</p></div>
       </div>
       <div class="level">
         <div class="n">02</div>
-        <div><h3>Datos — agentes en chunks</h3>
-          <p>Para un escenario grande (la animación), los agentes se parten en bloques que cada proceso resuelve de forma independiente.</p></div>
+        <div><h3>Reducción</h3>
+          <p>Cada worker procesa su bloque completo y devuelve una única respuesta agregada — conteos, grilla de calor, histograma — que el coordinador combina al final.</p></div>
       </div>
       <div class="level">
         <div class="n">03</div>
-        <div><h3>Reducción</h3>
-          <p>Cada proceso devuelve un resumen parcial — conteos por celda, tiempos de llegada — que el proceso principal combina al final.</p></div>
-      </div>
-      <div class="level">
-        <div class="n">04</div>
-        <div><h3>Memoria compartida</h3>
-          <p>El arreglo de elevaciones vive una sola vez en <code class="mono">multiprocessing.shared_memory</code>; cada worker lo adjunta en vez de copiarlo.</p></div>
+        <div><h3>Memoria compartida real</h3>
+          <p>El arreglo de elevaciones vive en un archivo mapeado en memoria (<code class="mono">FileChannel.map</code>); cada proceso JVM lo adjunta sin copiarlo a su propio heap — memoria compartida a nivel de sistema operativo, no una abstracción del lenguaje.</p></div>
       </div>
     </div>
+    <p class="body-text" style="color:var(--muted);font-size:13.5px;margin-top:16px;max-width:68ch;">
+      La versión Python original incluía un cuarto nivel —agentes repartidos en chunks dentro de un
+      único escenario, para alimentar una animación paso a paso— que no se portó a Java en esta
+      iteración: la animación quedó fuera de alcance, así que esa forma de paralelismo de datos no
+      tenía ningún consumidor que la necesitara.
+    </p>
   </section>
 
   <footer>
     <p>
       Modelo simplificado con fines educativos — no reemplaza la planificación oficial de SHOA ni
       SENAPRED. Mismo resultado numérico en secuencial y en paralelo gracias a semillas independientes
-      por escenario (<code class="mono">SeedSequence.spawn</code>).
+      por escenario (SplitMix64, equivalente a <code class="mono">SeedSequence.spawn</code> de numpy).
     </p>
     <div class="chips">
-      <span class="chip">Python 3.13</span>
-      <span class="chip">osmnx</span>
-      <span class="chip">networkx</span>
-      <span class="chip">numpy</span>
-      <span class="chip">multiprocessing</span>
+      <span class="chip">Java 25 (JDK)</span>
+      <span class="chip">ProcessBuilder</span>
+      <span class="chip">sockets TCP</span>
+      <span class="chip">FileChannel.map</span>
+      <span class="chip">Java2D</span>
       <span class="chip">OpenStreetMap</span>
       <span class="chip">OpenTopoData</span>
     </div>
@@ -437,7 +431,7 @@
 
 <script>
   (function(){
-    var links = Array.prototype.slice.call(document.querySelectorAll('nav.jump a'));
+    var links = Array.prototype.slice.call(document.querySelectorAll('nav.jump a[href^="#"]'));
     var targets = links.map(function(a){ return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
     if (!targets.length) return;
     var io = new IntersectionObserver(function(entries){

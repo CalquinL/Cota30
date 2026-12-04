@@ -1,0 +1,542 @@
+<title>Minuto Cero</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+  :root{
+    --bg:#e7edee;
+    --bg-2:#dde6e7;
+    --surface:#ffffff;
+    --surface-2:#f3f7f7;
+    --ink:#0f2228;
+    --muted:#4c6066;
+    --border:rgba(15,34,40,0.13);
+    --accent:#1c6e79;
+    --accent-ink:#ffffff;
+    --accent-2:#d9632a;
+    --danger:#a93228;
+    --safe:#3f7a5c;
+    --shadow:0 1px 2px rgba(15,34,40,.06), 0 10px 24px -14px rgba(15,34,40,.22);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#08171a; --bg-2:#0c1d20; --surface:#102327; --surface-2:#0d1f23;
+      --ink:#e8eff0; --muted:#9bb0b4; --border:rgba(232,239,240,0.14);
+      --accent:#52b7c2; --accent-ink:#06191c; --accent-2:#f08a4b;
+      --danger:#e2766b; --safe:#7cc39c;
+      --shadow:0 1px 2px rgba(0,0,0,.3), 0 14px 30px -16px rgba(0,0,0,.6);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#08171a; --bg-2:#0c1d20; --surface:#102327; --surface-2:#0d1f23;
+    --ink:#e8eff0; --muted:#9bb0b4; --border:rgba(232,239,240,0.14);
+    --accent:#52b7c2; --accent-ink:#06191c; --accent-2:#f08a4b;
+    --danger:#e2766b; --safe:#7cc39c;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 14px 30px -16px rgba(0,0,0,.6);
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:'Public Sans',system-ui,-apple-system,Segoe UI,Arial,sans-serif;line-height:1.55;}
+  h1,h2,h3,.display{font-family:'Barlow Condensed',system-ui,sans-serif;text-transform:uppercase;letter-spacing:.01em;text-wrap:balance;font-weight:700;margin:0;}
+  .mono{font-family:'IBM Plex Mono',ui-monospace,Consolas,monospace;}
+  .tnum{font-variant-numeric:tabular-nums;}
+  a{color:var(--accent);}
+  img{max-width:100%;}
+  svg{max-width:100%;height:auto;display:block;color:var(--ink);}
+
+  .wrap{max-width:980px;margin:0 auto;padding:0 28px;}
+
+  header.mast{position:sticky;top:0;z-index:20;background:color-mix(in srgb, var(--bg) 88%, transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);}
+  .mast-row{display:flex;align-items:center;justify-content:space-between;padding:14px 28px;max-width:980px;margin:0 auto;gap:16px;}
+  .brand{display:flex;align-items:baseline;gap:10px;}
+  .brand .display{font-size:22px;letter-spacing:.02em;}
+  .brand .tag{font-size:11px;color:var(--muted);letter-spacing:.09em;text-transform:uppercase;font-weight:600;}
+  nav.jump{display:flex;gap:2px;flex-wrap:wrap;align-items:center;}
+  nav.jump a{font-size:12.5px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);text-decoration:none;padding:7px 11px;border-radius:7px;transition:color .15s, background .15s;}
+  nav.jump a:hover{color:var(--ink);background:var(--surface-2);}
+  nav.jump a.active{color:var(--accent-ink);background:var(--accent);}
+  nav.jump a.ext{color:var(--accent-2);}
+
+  .wave{display:block;width:100%;height:14px;color:var(--accent);opacity:.55;}
+
+  .hero{padding:40px 0 8px;}
+  .eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-2);margin-bottom:10px;}
+  .hero h1{font-size:clamp(32px,5vw,50px);line-height:1.0;max-width:18ch;}
+  .hero p.lede{max-width:66ch;color:var(--muted);font-size:17px;margin-top:16px;}
+  .hero .xref{margin-top:20px;font-size:13.5px;color:var(--muted);}
+
+  section{padding:54px 0;border-top:1px solid var(--border);}
+  section:first-of-type{border-top:none;}
+  .s-head{display:flex;align-items:baseline;gap:14px;margin-bottom:22px;flex-wrap:wrap;}
+  .s-head h2{font-size:clamp(23px,3.2vw,30px);}
+  .s-head .meta{font-size:12.5px;color:var(--muted);font-weight:600;letter-spacing:.03em;}
+  p.lede{color:var(--muted);max-width:68ch;margin:0 0 22px;}
+  p.body-text{max-width:68ch;margin:0 0 16px;}
+
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;}
+  .figure{padding:22px 20px 16px;}
+  figcaption{font-size:12.5px;color:var(--muted);margin-top:12px;padding:0 2px;max-width:70ch;}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start;}
+  @media (max-width:760px){ .grid2{grid-template-columns:1fr;} nav.jump{display:none;} }
+
+  .pipeline{display:flex;align-items:stretch;gap:0;margin:26px 0 8px;flex-wrap:wrap;}
+  .pipe-step{flex:1;min-width:150px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 16px 14px;box-shadow:var(--shadow);position:relative;}
+  .pipe-step .k{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;}
+  .pipe-step .t{font-family:'Barlow Condensed';font-weight:700;font-size:18px;margin-top:4px;}
+  .pipe-step .d{font-size:12.5px;color:var(--muted);margin-top:6px;}
+  .pipe-arrow{display:flex;align-items:center;justify-content:center;width:34px;color:var(--muted);flex-shrink:0;}
+  @media (max-width:820px){ .pipeline{flex-direction:column;} .pipe-arrow{width:100%;height:24px;transform:rotate(90deg);} }
+
+  .agent-card{display:grid;grid-template-columns:auto 1fr;gap:14px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow);}
+  .agent-dot{width:14px;height:14px;border-radius:50%;background:var(--danger);margin-top:6px;}
+  .agent-attrs{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 20px;}
+  .attr .k{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:700;}
+  .attr .v{font-family:'IBM Plex Mono';font-size:14px;margin-top:2px;}
+  @media (max-width:560px){ .agent-attrs{grid-template-columns:1fr;} }
+
+  .knobs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px;}
+  .knob{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 14px;box-shadow:var(--shadow);}
+  .knob .k{font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:700;}
+  .knob .v{font-family:'Barlow Condensed';font-weight:700;font-size:17px;margin-top:5px;}
+  @media (max-width:760px){ .knobs{grid-template-columns:repeat(2,1fr);} }
+
+  .duel-cap{display:grid;grid-template-columns:1fr 1fr;gap:0;text-align:center;margin-top:2px;}
+  .duel-cap div{font-size:12.5px;color:var(--muted);padding:4px 10px;}
+  .duel-cap .danger{color:var(--danger);font-weight:600;}
+  .duel-cap .safe{color:var(--safe);font-weight:600;}
+
+  .levels{display:grid;gap:10px;margin-top:22px;}
+  .level{display:grid;grid-template-columns:48px 1fr;gap:16px;align-items:start;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:15px 18px;}
+  .level .n{font-family:'Barlow Condensed';font-weight:800;font-size:24px;color:var(--accent);}
+  .level h3{font-size:15.5px;text-transform:none;letter-spacing:0;font-weight:700;}
+  .level p{margin:4px 0 0;color:var(--muted);font-size:13.5px;}
+
+  .callout{display:flex;gap:14px;align-items:flex-start;background:color-mix(in srgb, var(--accent-2) 10%, var(--surface));border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin-top:18px;}
+  .callout .mk{font-family:'Barlow Condensed';font-weight:800;font-size:22px;color:var(--accent-2);flex-shrink:0;}
+  .callout p{margin:0;font-size:13.5px;color:var(--muted);}
+
+  footer{padding:36px 0 56px;}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;}
+  .chip{font-family:'IBM Plex Mono';font-size:11.5px;padding:5px 10px;border-radius:7px;background:var(--surface-2);border:1px solid var(--border);color:var(--muted);}
+  footer p{color:var(--muted);font-size:13px;max-width:68ch;}
+</style>
+
+<header class="mast">
+  <div class="mast-row">
+    <div class="brand">
+      <span class="display">Minuto Cero</span>
+      <span class="tag">Problema · Modelo · Paralelización</span>
+    </div>
+    <nav class="jump">
+      <a href="#problema">Problema</a>
+      <a href="#modelo">Modelo</a>
+      <a href="#algoritmo">Algoritmo</a>
+      <a href="#paralelizacion">Paralelización</a>
+      <a class="ext" href="index.html">Resultados ↗</a>
+    </nav>
+  </div>
+  <svg class="wave" viewBox="0 0 400 14" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0,7 C 20,0 30,14 50,7 S 80,0 100,7 S 130,14 150,7 S 180,0 200,7 S 230,14 250,7 S 280,0 300,7 S 330,14 350,7 S 380,0 400,7" fill="none" stroke="currentColor" stroke-width="1.4"/>
+  </svg>
+</header>
+
+<main class="wrap">
+
+  <section class="hero" id="top">
+    <div class="eyebrow">Contenido de apoyo para la exposición</div>
+    <h1>El sismo dura un minuto. La evacuación, veinte.</h1>
+    <p class="lede">
+      Antes de hablar de procesos y de speedup hay que entender la carrera que estamos simulando:
+      por qué Iquique, qué significa &ldquo;zona segura&rdquo;, cómo se mueve cada agente, y por qué el
+      algoritmo importa más que la cantidad de núcleos disponibles.
+    </p>
+    <p class="xref">
+      Acompaña <code class="mono">docs/guion_presentacion.md</code> · los resultados medidos
+      (benchmark, speedup, mapa de riesgo) están en <a href="index.html">Cota 30 ↗</a>
+    </p>
+  </section>
+
+  <section id="problema">
+    <div class="s-head">
+      <h2>El problema: una carrera con el reloj corriendo</h2>
+    </div>
+    <p class="lede">
+      Chile está sobre el límite de subducción entre las placas de Nazca y Sudamericana, una de las
+      zonas sísmicas más activas del planeta. El 1 de abril de 2014 un terremoto de magnitud 8.2 con
+      epicentro frente a la costa de Iquique obligó a evacuar la ciudad en minutos. Ese episodio real
+      es, literalmente, el escenario que este proyecto simula.
+    </p>
+    <p class="body-text">
+      Iquique es un caso particularmente exigente: la ciudad es una franja angosta pegada al mar, con
+      un cerro empinado a solo un puñado de cuadras tierra adentro. La zona segura está cerca — pero
+      el tiempo disponible también es corto. Esa tensión entre distancia y tiempo es, precisamente, lo
+      que cada agente de la simulación vive de forma individual.
+    </p>
+
+    <div class="card figure">
+      <svg viewBox="0 0 660 172" role="img" aria-label="Línea de tiempo de dos agentes: uno llega a zona segura a los 12 minutos, el otro sigue caminando cuando el tsunami llega a los 20 minutos">
+        <defs>
+          <marker id="arrowhead" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+            <polygon points="0 0, 8 4, 0 8" fill="currentColor"/>
+          </marker>
+        </defs>
+        <!-- axis -->
+        <line x1="60" y1="140" x2="620" y2="140" stroke="currentColor" stroke-width="1" opacity=".35"/>
+        <g font-family="IBM Plex Mono" font-size="11" fill="currentColor" opacity=".55">
+          <text x="80" y="156" text-anchor="middle">0</text>
+          <text x="200" y="156" text-anchor="middle">5</text>
+          <text x="320" y="156" text-anchor="middle">10</text>
+          <text x="440" y="156" text-anchor="middle">15</text>
+          <text x="560" y="156" text-anchor="middle">20 min</text>
+        </g>
+        <g stroke="currentColor" stroke-width="1" opacity=".3">
+          <line x1="80" y1="137" x2="80" y2="143"/>
+          <line x1="200" y1="137" x2="200" y2="143"/>
+          <line x1="320" y1="137" x2="320" y2="143"/>
+          <line x1="440" y1="137" x2="440" y2="143"/>
+          <line x1="560" y1="137" x2="560" y2="143"/>
+        </g>
+        <!-- tsunami line -->
+        <line x1="560" y1="30" x2="560" y2="140" stroke="var(--danger)" stroke-width="1.6" stroke-dasharray="5 4"/>
+        <text x="564" y="24" font-family="Barlow Condensed" font-size="13" font-weight="700" fill="var(--danger)">llega la ola</text>
+
+        <!-- Agent A: reacciona 0-3, camina 3-12, llega a salvo -->
+        <text x="80" y="42" font-family="Barlow Condensed" font-size="14" font-weight="700" fill="currentColor">Agente A — reacciona rápido, llega a los 12 min</text>
+        <rect x="80" y="50" width="72" height="14" fill="currentColor" opacity=".3"/>
+        <rect x="152" y="50" width="216" height="14" fill="var(--accent)"/>
+        <circle cx="368" cy="57" r="7" fill="var(--safe)"/>
+
+        <!-- Agent B: reacciona 0-9, camina 9-23, no llega -->
+        <text x="80" y="88" font-family="Barlow Condensed" font-size="14" font-weight="700" fill="currentColor">Agente B — reacciona tarde, sigue en la calle a los 20 min</text>
+        <rect x="80" y="96" width="216" height="14" fill="currentColor" opacity=".3"/>
+        <rect x="296" y="96" width="336" height="14" fill="var(--danger)"/>
+        <g stroke="var(--danger)" stroke-width="3" stroke-linecap="round">
+          <line x1="626" y1="98" x2="638" y2="110"/>
+          <line x1="638" y1="98" x2="626" y2="110"/>
+        </g>
+
+        <!-- legend -->
+        <g font-family="Public Sans" font-size="11.5" fill="currentColor" opacity=".7">
+          <rect x="80" y="128" width="12" height="9" fill="currentColor" opacity=".3"/>
+          <text x="96" y="136">reacciona</text>
+          <rect x="178" y="128" width="12" height="9" fill="var(--accent)"/>
+          <text x="194" y="136">camina</text>
+          <circle cx="256" cy="132" r="5" fill="var(--safe)"/>
+          <text x="266" y="136">llega a tiempo</text>
+        </g>
+      </svg>
+      <figcaption>
+        Cada agente corre la misma carrera: tiempo de reacción + tiempo de caminata contra el minuto
+        20, en que la simulación asume que llega el tsunami. Lo que cambia entre agentes no es la
+        regla, es la suerte: qué tan rápido reacciona y qué tan lejos le toca partir.
+      </figcaption>
+    </div>
+  </section>
+
+  <section id="modelo">
+    <div class="s-head">
+      <h2>El modelo: de datos abiertos a agentes caminando</h2>
+    </div>
+    <p class="lede">
+      Todo el terreno de la simulación sale de datos públicos, descargados una sola vez y cacheados en
+      disco: no hay ningún mapa inventado.
+    </p>
+
+    <div class="pipeline">
+      <div class="pipe-step">
+        <div class="k">Fuente</div><div class="t">OpenStreetMap</div>
+        <div class="d">Red de calles real de Iquique, vía <code class="mono">osmnx</code></div>
+      </div>
+      <div class="pipe-arrow">
+        <svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 12h16m0 0-6-6m6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="pipe-step">
+        <div class="k">Red peatonal</div><div class="t">1766 nodos</div>
+        <div class="d">4694 aristas, cada una con su longitud real en metros</div>
+      </div>
+      <div class="pipe-arrow">
+        <svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 12h16m0 0-6-6m6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="pipe-step">
+        <div class="k">Elevación</div><div class="t">OpenTopoData</div>
+        <div class="d">Metros sobre el nivel del mar, por nodo</div>
+      </div>
+      <div class="pipe-arrow">
+        <svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 12h16m0 0-6-6m6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="pipe-step">
+        <div class="k">Umbral</div><div class="t">Zona segura</div>
+        <div class="d">1086 nodos sobre cota 30 m — el destino de todos los agentes</div>
+      </div>
+    </div>
+
+    <p class="body-text" style="margin-top:30px;">
+      Sobre ese grafo caminan los agentes. Cada uno es independiente y se genera así:
+    </p>
+    <div class="agent-card">
+      <div class="agent-dot"></div>
+      <div class="agent-attrs">
+        <div class="attr"><div class="k">Origen</div><div class="v">nodo bajo cota 30, ponderado hacia el centro de día</div></div>
+        <div class="attr"><div class="k">Velocidad</div><div class="v">~1.3 m/s (0.6 m/s si hay movilidad reducida)</div></div>
+        <div class="attr"><div class="k">Reacción</div><div class="v">0–15 min antes de empezar a moverse</div></div>
+        <div class="attr"><div class="k">Destino</div><div class="v">el nodo seguro más cercano por distancia caminable</div></div>
+      </div>
+    </div>
+
+    <p class="body-text" style="margin-top:28px;">
+      Un solo escenario no dice mucho — por eso se corren cientos, cada uno sorteando sus propias
+      condiciones (Monte&nbsp;Carlo):
+    </p>
+    <div class="knobs">
+      <div class="knob"><div class="k">Reacción media</div><div class="v">2–8 min</div></div>
+      <div class="knob"><div class="k">Movilidad reducida</div><div class="v">5–25 % de la población</div></div>
+      <div class="knob"><div class="k">Calles bloqueadas</div><div class="v">0–8 % de las aristas</div></div>
+      <div class="knob"><div class="k">Hora del día</div><div class="v">día / noche — cambia de dónde parte la gente</div></div>
+    </div>
+  </section>
+
+  <section id="algoritmo">
+    <div class="s-head">
+      <h2>El algoritmo que importa más que los núcleos</h2>
+      <span class="meta mono">la decisión que se toma antes de paralelizar nada</span>
+    </div>
+    <p class="lede">
+      Para saber si un agente llega a tiempo hace falta su distancia a la zona segura. Hay dos formas
+      de calcularla — y eligen caminos opuestos para el mismo resultado.
+    </p>
+
+    <div class="card figure">
+      <svg viewBox="0 0 680 230" role="img" aria-label="Comparación: Dijkstra ingenuo corre una búsqueda independiente desde cada agente hacia la zona segura; Dijkstra optimizado corre una sola búsqueda desde un nodo virtual conectado a toda la zona segura hacia todos los agentes a la vez">
+        <defs>
+          <marker id="ah-d" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+            <polygon points="0 0, 7 3.5, 0 7" fill="var(--danger)"/>
+          </marker>
+          <marker id="ah-a" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+            <polygon points="0 0, 7 3.5, 0 7" fill="var(--accent)"/>
+          </marker>
+        </defs>
+
+        <!-- divider -->
+        <line x1="340" y1="10" x2="340" y2="200" stroke="currentColor" opacity=".15"/>
+
+        <!-- LEFT: naive -->
+        <text x="20" y="22" font-family="Barlow Condensed" font-size="16" font-weight="700" fill="var(--danger)">Ingenuo — un Dijkstra por agente</text>
+        <g stroke="currentColor" opacity=".16">
+          <line x1="50" y1="55" x2="120" y2="40"/>
+          <line x1="40" y1="120" x2="110" y2="128"/>
+          <line x1="70" y1="175" x2="130" y2="165"/>
+          <line x1="120" y1="40" x2="190" y2="70"/>
+          <line x1="110" y1="128" x2="170" y2="110"/>
+        </g>
+        <circle cx="50" cy="55" r="18" fill="none" stroke="var(--danger)" stroke-dasharray="3 3" opacity=".4"/>
+        <circle cx="40" cy="120" r="18" fill="none" stroke="var(--danger)" stroke-dasharray="3 3" opacity=".4"/>
+        <circle cx="70" cy="175" r="18" fill="none" stroke="var(--danger)" stroke-dasharray="3 3" opacity=".4"/>
+        <path d="M58,58 C 150,70 220,95 255,118" fill="none" stroke="var(--danger)" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#ah-d)"/>
+        <path d="M48,122 C 140,120 220,120 255,120" fill="none" stroke="var(--danger)" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#ah-d)"/>
+        <path d="M78,172 C 150,160 210,140 255,122" fill="none" stroke="var(--danger)" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#ah-d)"/>
+        <circle cx="50" cy="55" r="8" fill="var(--danger)"/>
+        <circle cx="40" cy="120" r="8" fill="var(--danger)"/>
+        <circle cx="70" cy="175" r="8" fill="var(--danger)"/>
+        <text x="50" y="40" font-family="IBM Plex Mono" font-size="10" fill="currentColor" opacity=".6" text-anchor="middle">A1</text>
+        <text x="20" y="124" font-family="IBM Plex Mono" font-size="10" fill="currentColor" opacity=".6" text-anchor="middle">A2</text>
+        <text x="70" y="197" font-family="IBM Plex Mono" font-size="10" fill="currentColor" opacity=".6" text-anchor="middle">A3</text>
+        <circle cx="270" cy="120" r="13" fill="var(--safe)"/>
+        <text x="270" y="152" font-family="Public Sans" font-size="11" fill="currentColor" opacity=".7" text-anchor="middle">zona segura</text>
+        <text x="190" y="198" font-family="IBM Plex Mono" font-size="12" fill="var(--danger)" text-anchor="middle">Dijkstra × 3 (× N agentes)</text>
+
+        <!-- RIGHT: optimized -->
+        <text x="360" y="22" font-family="Barlow Condensed" font-size="16" font-weight="700" fill="var(--accent)">Optimizado — un Dijkstra para todos</text>
+        <g stroke="currentColor" opacity=".16">
+          <line x1="390" y1="55" x2="460" y2="40"/>
+          <line x1="380" y1="120" x2="450" y2="128"/>
+          <line x1="410" y1="175" x2="470" y2="165"/>
+          <line x1="460" y1="40" x2="530" y2="70"/>
+          <line x1="450" y1="128" x2="510" y2="110"/>
+        </g>
+        <circle cx="610" cy="120" r="34" fill="none" stroke="var(--accent)" opacity=".18"/>
+        <circle cx="610" cy="120" r="56" fill="none" stroke="var(--accent)" opacity=".12"/>
+        <path d="M598,112 C 500,95 440,80 398,58" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#ah-a)"/>
+        <path d="M596,120 C 500,120 440,120 388,122" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#ah-a)"/>
+        <path d="M598,128 C 500,145 440,160 408,174" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#ah-a)"/>
+        <circle cx="390" cy="55" r="8" fill="currentColor" opacity=".55"/>
+        <circle cx="380" cy="120" r="8" fill="currentColor" opacity=".55"/>
+        <circle cx="410" cy="175" r="8" fill="currentColor" opacity=".55"/>
+        <text x="390" y="40" font-family="IBM Plex Mono" font-size="10" fill="currentColor" opacity=".6" text-anchor="middle">A1</text>
+        <text x="360" y="124" font-family="IBM Plex Mono" font-size="10" fill="currentColor" opacity=".6" text-anchor="middle">A2</text>
+        <text x="410" y="197" font-family="IBM Plex Mono" font-size="10" fill="currentColor" opacity=".6" text-anchor="middle">A3</text>
+        <rect x="602" y="112" width="16" height="16" transform="rotate(45 610 120)" fill="var(--accent)"/>
+        <text x="610" y="152" font-family="Public Sans" font-size="11" fill="currentColor" opacity=".7" text-anchor="middle">nodo virtual</text>
+        <text x="530" y="198" font-family="IBM Plex Mono" font-size="12" fill="var(--accent)" text-anchor="middle">Dijkstra × 1 (para N agentes)</text>
+      </svg>
+      <figcaption>
+        Izquierda: cada agente lanza su propia búsqueda hacia la zona segura — tantas ejecuciones de
+        Dijkstra como agentes. Derecha: un nodo virtual se conecta con costo 0 a todos los nodos
+        seguros; una sola búsqueda, corriendo hacia afuera desde ese nodo, calcula la distancia de
+        todos los agentes a la vez. Mismo resultado, mecanismo opuesto.
+      </figcaption>
+    </div>
+
+    <div class="callout">
+      <div class="mk">0.46 s<br/>→ 0.002 s</div>
+      <p>
+        Con 5000 agentes, el enfoque ingenuo tarda ~250 veces más que el optimizado — y la brecha
+        crece linealmente con la cantidad de agentes, porque el ingenuo repite trabajo por cada uno y
+        el optimizado no: medición completa (y el resto de la tabla) en
+        <a href="index.html">Cota 30 ↗</a>. Ninguna cantidad de procesos iba a cerrar esa brecha — por
+        eso el algoritmo se decide antes de pensar en paralelizar.
+      </p>
+    </div>
+  </section>
+
+  <section id="paralelizacion">
+    <div class="s-head">
+      <h2>Paralelización: repartir cientos de escenarios</h2>
+    </div>
+    <p class="lede">
+      Con el algoritmo resuelto, lo que queda es <em>embarazosamente paralelo</em>: ningún escenario
+      Monte&nbsp;Carlo depende de otro. Se usan procesos —JVMs separadas—, no hilos. Java no tiene GIL
+      (los hilos sí paralelizan CPU real acá), así que esto es una decisión a propósito, no una
+      necesidad del lenguaje: demuestra paralelismo real de sistema operativo y se acerca al
+      componente <em>distribuida</em> del curso — el mismo patrón coordinador/worker por sockets que
+      usaría MPI en un clúster.
+    </p>
+
+    <div class="card figure">
+      <svg viewBox="0 0 760 290" role="img" aria-label="El proceso principal reparte semillas de escenarios entre cuatro procesos worker, cada uno adjunta el arreglo de elevaciones desde memoria compartida sin copiarlo, y devuelve un resultado parcial que el proceso principal reduce a un agregado final">
+        <defs>
+          <marker id="ah-ink" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+            <polygon points="0 0, 7 3.5, 0 7" fill="currentColor" opacity=".55"/>
+          </marker>
+        </defs>
+
+        <!-- shared memory band -->
+        <rect x="290" y="14" width="190" height="34" rx="7" fill="none" stroke="var(--accent)" stroke-dasharray="4 3" stroke-width="1.4"/>
+        <text x="385" y="35" text-anchor="middle" font-family="IBM Plex Mono" font-size="11.5" fill="var(--accent)">mmap: elevaciones.bin</text>
+        <g stroke="var(--accent)" stroke-dasharray="3 3" opacity=".6">
+          <line x1="325" y1="48" x2="325" y2="78"/>
+          <line x1="365" y1="48" x2="365" y2="128"/>
+          <line x1="405" y1="48" x2="405" y2="178"/>
+          <line x1="445" y1="48" x2="445" y2="228"/>
+        </g>
+        <text x="330" y="66" font-family="Public Sans" font-size="10.5" fill="var(--accent)">adjunta 1 vez (init), sin copiar</text>
+
+        <!-- principal (left) -->
+        <rect x="20" y="118" width="150" height="56" rx="10" fill="var(--surface-2)" stroke="currentColor" stroke-opacity=".25"/>
+        <text x="95" y="142" text-anchor="middle" font-family="Barlow Condensed" font-size="15" font-weight="700">Coordinador</text>
+        <text x="95" y="159" text-anchor="middle" font-family="IBM Plex Mono" font-size="10.5" opacity=".65">N semillas (SplitMix64)</text>
+
+        <!-- workers (middle) -->
+        <g>
+          <rect x="300" y="63" width="150" height="40" rx="9" fill="var(--surface-2)" stroke="currentColor" stroke-opacity=".25"/>
+          <text x="375" y="80" text-anchor="middle" font-family="Barlow Condensed" font-size="14" font-weight="700">Worker 1</text>
+          <text x="375" y="95" text-anchor="middle" font-family="IBM Plex Mono" font-size="9.5" opacity=".6">init: carga grafo 1 vez</text>
+
+          <rect x="300" y="113" width="150" height="40" rx="9" fill="var(--surface-2)" stroke="currentColor" stroke-opacity=".25"/>
+          <text x="375" y="130" text-anchor="middle" font-family="Barlow Condensed" font-size="14" font-weight="700">Worker 2</text>
+
+          <rect x="300" y="163" width="150" height="40" rx="9" fill="var(--surface-2)" stroke="currentColor" stroke-opacity=".25"/>
+          <text x="375" y="180" text-anchor="middle" font-family="Barlow Condensed" font-size="14" font-weight="700">Worker 3</text>
+
+          <rect x="300" y="213" width="150" height="40" rx="9" fill="var(--surface-2)" stroke="currentColor" stroke-opacity=".25"/>
+          <text x="375" y="230" text-anchor="middle" font-family="Barlow Condensed" font-size="14" font-weight="700">Worker 4</text>
+        </g>
+
+        <!-- reduce (right) -->
+        <rect x="585" y="118" width="160" height="56" rx="10" fill="var(--surface-2)" stroke="currentColor" stroke-opacity=".25"/>
+        <text x="665" y="142" text-anchor="middle" font-family="Barlow Condensed" font-size="15" font-weight="700">Coordinador</text>
+        <text x="665" y="159" text-anchor="middle" font-family="IBM Plex Mono" font-size="10.5" opacity=".65">reduce() → agregado final</text>
+
+        <!-- arrows principal -> workers -->
+        <g stroke="currentColor" stroke-width="1.4" fill="none" opacity=".55" marker-end="url(#ah-ink)">
+          <path d="M170,135 C 220,100 250,88 298,83"/>
+          <path d="M170,140 C 230,135 260,133 298,133"/>
+          <path d="M170,148 C 230,165 260,178 298,183"/>
+          <path d="M170,155 C 220,195 250,218 298,228"/>
+        </g>
+        <text x="235" y="112" font-family="Public Sans" font-size="10.5" fill="currentColor" opacity=".7">reparte escenarios por socket (bloques)</text>
+
+        <!-- arrows workers -> reduce -->
+        <g stroke="currentColor" stroke-width="1.4" fill="none" opacity=".55" marker-end="url(#ah-ink)">
+          <path d="M450,83 C 510,100 545,110 583,130"/>
+          <path d="M450,133 C 500,135 540,135 583,138"/>
+          <path d="M450,183 C 500,178 540,168 583,150"/>
+          <path d="M450,228 C 510,195 545,180 583,160"/>
+        </g>
+        <text x="500" y="260" font-family="Public Sans" font-size="10.5" fill="currentColor" opacity=".7">resultado parcial (conteos, tiempos, grilla)</text>
+      </svg>
+      <figcaption>
+        Cada worker (una JVM independiente) carga el grafo una sola vez al arrancar y adjunta el
+        archivo de elevaciones mapeado en memoria en vez de copiarlo. El coordinador reparte los
+        escenarios en bloques contiguos por socket; cada resultado parcial se combina al final — sin
+        que ningún worker necesite hablar con otro.
+      </figcaption>
+    </div>
+
+    <div class="levels">
+      <div class="level">
+        <div class="n">01</div>
+        <div><h3>Tareas — escenarios independientes</h3>
+          <p>Cada escenario Monte&nbsp;Carlo es independiente de los demás: se reparte entre procesos JVM sin coordinación durante el cálculo.</p></div>
+      </div>
+      <div class="level">
+        <div class="n">02</div>
+        <div><h3>Reducción</h3>
+          <p>Cada worker devuelve un resumen parcial por socket; el coordinador los combina en un único resultado agregado.</p></div>
+      </div>
+      <div class="level">
+        <div class="n">03</div>
+        <div><h3>Memoria compartida real</h3>
+          <p>El arreglo de elevaciones vive en un archivo mapeado en memoria (<code class="mono">FileChannel.map</code>); cada proceso lo adjunta sin copiarlo a su propio heap.</p></div>
+      </div>
+    </div>
+    <p class="body-text" style="color:var(--muted);font-size:13px;margin-top:14px;">
+      La versión Python original tenía un cuarto nivel —agentes en chunks dentro de un escenario, para
+      alimentar una animación paso a paso— que no se portó a Java: la animación quedó fuera de alcance
+      en esta iteración.
+    </p>
+
+    <p class="body-text" style="margin-top:24px;">
+      Lo que esta arquitectura no elimina es el costo fijo de montarla: lanzar cada JVM, cargar el
+      grafo, combinar resultados por socket. Esa parte no se paraleliza, y por eso la eficiencia cae a
+      medida que se agregan procesos — el detalle medido (speedup real vs. ideal, eficiencia) está en
+      <a href="index.html"> Cota 30 ↗</a>.
+    </p>
+  </section>
+
+  <footer>
+    <p>
+      Modelo simplificado con fines educativos — no reemplaza la planificación oficial de SHOA ni
+      SENAPRED. Guion completo de la exposición y preguntas del profesor en
+      <code class="mono">docs/guion_presentacion.md</code>.
+    </p>
+    <div class="chips">
+      <span class="chip">Java 25 (JDK)</span>
+      <span class="chip">ProcessBuilder</span>
+      <span class="chip">sockets TCP</span>
+      <span class="chip">FileChannel.map</span>
+      <span class="chip">Java2D</span>
+      <span class="chip">OpenStreetMap</span>
+      <span class="chip">OpenTopoData</span>
+    </div>
+  </footer>
+</main>
+
+<script>
+  (function(){
+    var links = Array.prototype.slice.call(document.querySelectorAll('nav.jump a[href^="#"]'));
+    var targets = links.map(function(a){ return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+    if (!targets.length) return;
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        var idx = targets.indexOf(entry.target);
+        if (idx === -1) return;
+        if (entry.isIntersecting) {
+          links.forEach(function(l){ l.classList.remove('active'); });
+          links[idx].classList.add('active');
+        }
+      });
+    }, { rootMargin: '-40% 0px -50% 0px', threshold: 0 });
+    targets.forEach(function(t){ io.observe(t); });
+  })();
+</script>
