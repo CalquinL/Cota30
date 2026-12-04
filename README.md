@@ -1,4 +1,7 @@
-# Simulación paralela de evacuación por tsunami — Iquique
+# Simulación paralela de evacuación por tsunami 
+
+## 👤 Autores
+Lucas Calquín, Martín Riquelme — Estudiantes de Ing. Civil en Computación e Informática, Universidad Mayor
 
 Proyecto final de Computación Paralela y Distribuida (dictado en Java).
 Simula la evacuación de miles de personas (agentes) en una ciudad costera
@@ -11,9 +14,6 @@ compara una versión **secuencial** contra una **paralela** —procesos JVM
 reales, comunicados por sockets, con memoria compartida real vía archivo
 mapeado—, midiendo tiempo, speedup y eficiencia.
 
-> Ver `CLAUDE.md` para la especificación original del curso, y
-> `docs/guion_presentacion.md` para el guion de la exposición (5 min) y las
-> respuestas preparadas a las preguntas típicas del profesor.
 
 **Sitio de apoyo en vivo** (código fuente en `sitio/`, dos páginas enlazadas entre sí):
 - **[cota30.vercel.app](https://cota30.vercel.app)** — resultados: mapa de riesgo,
@@ -248,7 +248,6 @@ juguete, sin depender de `data/`.
 ## 5. Estructura del proyecto
 
 ```
-├── CLAUDE.md                   # especificación original del proyecto
 ├── docs/
 │   ├── guion_presentacion.md    # guion completo (5 min, con demo en vivo) + preguntas del profesor
 │   └── guion_minuto_cero.md     # guion alterno (< 5 min) enfocado solo en problema/modelo/paralelización
@@ -293,8 +292,7 @@ juguete, sin depender de `data/`.
 - La ponderación de orígenes de agentes (centro de día / disperso de noche) es
   una aproximación: no se usaron datos reales de densidad poblacional por
   manzana.
-- No se modela congestión de calles (capacidad máxima por tramo) — queda
-  documentada en `CLAUDE.md` como extensión de fase 2.
+- No se modela congestión de calles (capacidad máxima por tramo).
 - La animación paso a paso de la versión Python (agentes en chunks dentro de
   un escenario) no se portó a Java en esta iteración: quedó fuera de alcance
   junto con la animación misma.
